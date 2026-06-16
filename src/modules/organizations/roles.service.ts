@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../database/prisma.service';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
+import type { Prisma } from '@prisma/client';
 
 @Injectable()
 export class RolesService {
@@ -16,7 +17,7 @@ export class RolesService {
   }
 
   async findById(orgId: string, roleId: string) {
-    const role = await this.prisma.role.findUnique({
+    const role = await this.prisma.role.findFirst({
       where: { id: roleId, organizationId: orgId },
     });
     if (!role) throw new NotFoundException('Role not found');
@@ -25,15 +26,23 @@ export class RolesService {
 
   async create(orgId: string, dto: CreateRoleDto) {
     return this.prisma.role.create({
-      data: { ...dto, organizationId: orgId },
+      data: {
+        systemName: dto.systemName,
+        displayName: dto.displayName,
+        organizationId: orgId,
+        permissions: dto.permissions as Prisma.InputJsonValue,
+      },
     });
   }
 
   async update(orgId: string, roleId: string, dto: UpdateRoleDto) {
     await this.findById(orgId, roleId);
+    const data: Prisma.RoleUpdateInput = {};
+    if (dto.displayName !== undefined) data.displayName = dto.displayName;
+    if (dto.permissions !== undefined) data.permissions = dto.permissions as Prisma.InputJsonValue;
     return this.prisma.role.update({
       where: { id: roleId },
-      data: dto,
+      data,
     });
   }
 
