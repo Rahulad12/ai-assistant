@@ -4,6 +4,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { AiModule } from './modules/ai/ai.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { ConversationsModule } from './modules/conversations/conversations.module';
+import { SecurityModule } from './modules/security/security.module';
 
 @Module({
   imports: [
@@ -12,6 +14,8 @@ import { OrganizationsModule } from './modules/organizations/organizations.modul
     DatabaseModule,
     AiModule,
     OrganizationsModule,
+    SecurityModule,
+    ConversationsModule,
   ],
 })
 export class AppModule {}
