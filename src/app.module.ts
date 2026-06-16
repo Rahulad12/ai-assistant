@@ -6,6 +6,7 @@ import { AiModule } from './modules/ai/ai.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { ConversationsModule } from './modules/conversations/conversations.module';
 import { SecurityModule } from './modules/security/security.module';
+import { AssistantsModule } from './modules/assistants/assistants.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { SecurityModule } from './modules/security/security.module';
     OrganizationsModule,
     SecurityModule,
     ConversationsModule,
+    AssistantsModule,
   ],
 })
 export class AppModule {}
