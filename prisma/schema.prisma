@@ -1,0 +1,154 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String  @id @default(uuid())
+  email     String  @unique
+
+  passwordHash  String
+
+  hashedRefreshToken String?
+
+  firstName String?
+  lastName  String?
+
+  isActive   Boolean @default(true)
+  isVerified Boolean @default(false)
+
+  memberships OrganizationMember[]
+  conversations Conversation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Organization {
+  id String @id @default(uuid())
+
+  name String
+  slug String @unique
+
+  settings Json?
+
+  members    OrganizationMember[]
+  assistants Assistant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  roles     Role[]
+}
+
+model OrganizationMember {
+  id String @id @default(uuid())
+
+  userId         String
+  organizationId String
+  roleId         String
+
+  role Role @relation(fields: [roleId], references: [id])
+
+  user         User         @relation(fields: [userId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([userId, organizationId])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Role {
+  id String @id @default(uuid())
+
+  organizationId String?
+
+  systemName  String
+  @@unique([organizationId, systemName])
+
+  displayName String
+
+  permissions Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id])
+
+  members OrganizationMember[]
+}
+
+
+enum AssistantStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Assistant {
+  id String @id @default(uuid())
+
+  organizationId String
+
+  name        String
+  description String?
+
+  systemPrompt String?
+
+  provider String @default("gemini")
+  model String
+
+  status AssistantStatus @default(ACTIVE)
+  
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  conversations Conversation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Conversation {
+  id String @id @default(uuid())
+
+  assistantId String
+  userId String?
+  
+  title String?
+
+  assistant Assistant @relation(fields: [assistantId], references: [id])
+  user User? @relation(fields: [userId], references: [id])
+
+  messages Message[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+model Message {
+  id String @id @default(uuid())
+
+  conversationId String
+
+  role MessageRole
+
+  content String
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+

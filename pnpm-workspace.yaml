@@ -1,0 +1,8 @@
+allowBuilds:
+  '@google/genai': false
+  '@prisma/engines': false
+  '@scarf/scarf': false
+  bcrypt: false
+  prisma: false
+  protobufjs: false
+  unrs-resolver: false
