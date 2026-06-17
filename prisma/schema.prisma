@@ -25,8 +25,9 @@ model User {
   isActive   Boolean @default(true)
   isVerified Boolean @default(false)
 
-  memberships OrganizationMember[]
-  conversations Conversation[]
+  memberships        OrganizationMember[]
+  conversations      Conversation[]
+  uploadedDocuments  Document[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -42,6 +43,7 @@ model Organization {
 
   members    OrganizationMember[]
   assistants Assistant[]
+  documents  Document[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -110,6 +112,7 @@ model Assistant {
   organization Organization @relation(fields: [organizationId], references: [id])
 
   conversations Conversation[]
+  documentAssignments DocumentAssistant[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -150,5 +153,50 @@ model Message {
   conversation Conversation @relation(fields: [conversationId], references: [id])
 
   createdAt DateTime @default(now())
+}
+
+enum DocStatus {
+  PROCESSING
+  READY
+  FAILED
+}
+
+model Document {
+  id             String   @id @default(uuid())
+  organizationId String
+  uploadedById   String
+  filename       String
+  storageKey     String
+  mimeType       String    @default("application/pdf")
+  status         DocStatus @default(PROCESSING)
+  chunkCount     Int       @default(0)
+  createdAt      DateTime  @default(now())
+
+  organization Organization       @relation(fields: [organizationId], references: [id])
+  uploadedBy   User               @relation(fields: [uploadedById], references: [id])
+  chunks       DocumentChunk[]
+  assignments  DocumentAssistant[]
+
+  @@index([organizationId])
+}
+
+model DocumentChunk {
+  id         String   @id @default(uuid())
+  documentId String
+  content    String
+  embedding  Unsupported("vector(768)")
+  chunkIndex Int
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+}
+
+model DocumentAssistant {
+  documentId  String
+  assistantId String
+
+  document  Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  assistant Assistant @relation(fields: [assistantId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, assistantId])
 }
 
