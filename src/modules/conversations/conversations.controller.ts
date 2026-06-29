@@ -14,6 +14,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ConversationsService } from './conversations.service';
 import { FirewallService } from '../security/firewall.service';
 import { AiService } from '../ai/ai.service';
+import { RagService } from '../rag/rag.service';
 import { CreateConversationDto } from './dto/create-conversation.dto';
 import { SendMessageDto } from './dto/send-message.dto';
 import type { AiRequest } from '../ai/providers/ai-providers.interface';
@@ -32,6 +33,7 @@ export class ConversationsController {
     private readonly conversationsService: ConversationsService,
     private readonly firewallService: FirewallService,
     private readonly aiService: AiService,
+    private readonly ragService: RagService,
   ) {}
 
   @Post()
@@ -70,8 +72,16 @@ export class ConversationsController {
       throw new BadRequestException(firewallResult.reason);
     }
 
+    const relevantDocs = await this.ragService.retrieve(dto.content, conversation.assistant.id);
+    const systemPrompt = conversation.assistant.systemPrompt
+      ? conversation.assistant.systemPrompt +
+        (relevantDocs.length
+          ? '\n\n--- RELEVANT DOCUMENTS ---\n' + relevantDocs.map(c => c.content).join('\n\n---\n\n')
+          : '')
+      : undefined;
+
     const request: AiRequest = {
-      systemPrompt: conversation.assistant.systemPrompt || undefined,
+      systemPrompt,
       model: conversation.assistant.model,
       messages: [
         ...conversation.messages.map((m) => ({

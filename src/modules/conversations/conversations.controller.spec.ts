@@ -4,6 +4,7 @@ import { ConversationsController } from './conversations.controller';
 import { ConversationsService } from './conversations.service';
 import { FirewallService } from '../security/firewall.service';
 import { AiService } from '../ai/ai.service';
+import { RagService } from '../rag/rag.service';
 
 describe('ConversationsController', () => {
   let controller: ConversationsController;
@@ -18,6 +19,9 @@ describe('ConversationsController', () => {
   const mockAiService = {
     chat: jest.fn(),
   };
+  const mockRagService = {
+    retrieve: jest.fn(),
+  };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -26,6 +30,7 @@ describe('ConversationsController', () => {
         { provide: ConversationsService, useValue: mockConversationsService },
         { provide: FirewallService, useValue: mockFirewallService },
         { provide: AiService, useValue: mockAiService },
+        { provide: RagService, useValue: mockRagService },
       ],
     }).compile();
     controller = module.get<ConversationsController>(ConversationsController);
@@ -60,6 +65,7 @@ describe('ConversationsController', () => {
     };
     mockConversationsService.findById.mockResolvedValue(conversation);
     mockFirewallService.validate.mockResolvedValue({ allowed: true });
+    mockRagService.retrieve.mockResolvedValue([]);
     mockAiService.chat.mockResolvedValue({ content: 'Hello back' });
     mockConversationsService.addMessage.mockResolvedValue({});
 
